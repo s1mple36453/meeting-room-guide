@@ -1,11 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>会议室扫码连接助手</title>
-
 <style>
 * {
   box-sizing: border-box;
@@ -220,130 +218,49 @@ button {
 }
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
   <h1>会议室扫码连接助手</h1>
   <div class="subtitle">按照提示操作，快速完成会议设备连接</div>
-
-  <div class="progress">
-    <div class="progress-bar" id="progressBar"></div>
-  </div>
-
+  <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
   <div id="content"></div>
-
 </div>
-
 <script>
 
 // ======================================
 // 一、操作流程及视频配置
-// 有视频时填写文件名，没有视频时留空
+// 视频统一放在 HTML 同级目录的 videos 文件夹中
+// 更换同名 MP4 后，重新进入步骤即可读取新文件
 // ======================================
-
 const flows = {
-
-  // 公共步骤：开启设备
   start: [
-    {
-      title: "开启设备",
-      desc: "请先开启会议室相关设备，确认电视及会议设备正常启动。",
-      video: "Start-01.mp4"
-    }
+    { title: "开启设备", desc: "请先开启会议室相关设备，确认电视及会议设备正常启动。", video: "Start-01.mp4" }
   ],
-
-  // 线上视频：我方投屏
   onlineMine: [
-{
-  title: "打开会议电脑",
-  desc: "打开会议室电脑，确认电脑正常启动。",
-  video: "Mine-01.mp4"
-},
-    {
-      title: "输入会议号加入会议",
-      desc: "在会议设备或会议电脑上输入会议号，加入会议。",
-      video: "Mine-02.mp4"
-    },
-{
-  title: "操作遥控器并完成投屏",
-  desc: "按下银色长条遥控器房屋键右边的按键，在电视机界面选择「内容」，再选择「摄像头2」，直到大屏显示会议电脑桌面，即为投屏成功。",
-  video: "Mine-03.mp4"
-},
-    {
-      title: "关闭设备",
-      desc: "会议结束后，请按照视频指引关闭会议室相关设备。",
-      video: "Close-01.mp4"
-    }
+    { title: "打开会议电脑后，在电视机后面机柜里的LED大屏控制器上点击：VGA", desc: "打开会议电脑后，在电视机后面机柜里的LED大屏控制器上点击：VGA。", video: "Mine-01.mp4" },
+    { title: "输入会议号加入会议", desc: "在会议设备或会议电脑上输入会议号，加入会议。", video: "Mine-02.mp4" },
+    { title: "操作遥控器并完成投屏", desc: "按下银色长条遥控器房屋键右边的按键，在电视机界面选择「内容」，再选择「摄像头2」，直到大屏显示会议电脑桌面，即为投屏成功。", video: "Mine-03.mp4" },
+    { title: "关闭设备", desc: "会议结束后，请按照视频指引关闭会议室相关设备。", video: "Close-01.mp4" }
   ],
-
-  // 线上视频：对方投屏
   onlineOther: [
-{
-  title: "输入会议号加入会议",
-  desc: "输入会议号加入会议即可。",
-  video: "Other-01.mp4",
-  note: "如果未显示对方投屏，请退出会议，重新加入即可。"
-},
-    {
-      title: "关闭设备",
-      desc: "会议结束后，请按照视频指引关闭会议室相关设备。",
-      video: "Close-01.mp4"
-    }
+    { title: "输入会议号加入会议", desc: "输入会议号加入会议即可。", video: "Other-01.mp4", note: "如果未显示对方投屏，请退出会议，重新加入即可。" },
+    { title: "关闭设备", desc: "会议结束后，请按照视频指引关闭会议室相关设备。", video: "Close-01.mp4" }
   ],
-
-  // 本地投屏：会议电脑
-  // 正确信道：3
   localMeeting: [
-{
-  title: "打开会议电脑",
-  desc: "打开会议室电脑，确认电脑正常启动。",
-  video: "Meeting-01.mp4"
-},
-    {
-      title: "黑盒子切换信道到3",
-      desc: "找到黑色信道切换盒，将信道切换到数字3。",
-      video: "Meeting-02.mp4"
-    },
-    {
-      title: "关闭设备",
-      desc: "会议结束后，请按照视频指引关闭会议室相关设备。",
-      video: "Close-01.mp4"
-    }
+    { title: "打开会议电脑后，在电视机后面机柜里的LED大屏控制器上点击：VGA", desc: "打开会议电脑后，在电视机后面机柜里的LED大屏控制器上点击：VGA。", video: "Meeting-01.mp4" },
+    { title: "用银色长条遥控器选择“内容”，选择“摄像头2”", desc: "用银色长条遥控器选择“内容”，再选择“摄像头2”。", video: "Meeting-02.mp4" },
+    { title: "关闭设备", desc: "会议结束后，请按照视频指引关闭会议室相关设备。", video: "Close-01.mp4" }
   ],
-
-  // 本地投屏：个人电脑
-  // 正确信道：1
   localPersonal: [
-    {
-      title: "打开个人电脑",
-      desc: "打开需要进行投屏的个人电脑。",
-      video: ""
-    },
-    {
-      title: "黑盒子切换信道到1",
-      desc: "找到黑色信道切换盒，将信道切换到数字1。",
-      video: "Personal-01.mp4"
-    },
-    {
-      title: "插上小尾巴并运行驱动",
-      desc: "将小尾巴插入个人电脑，在电脑上运行驱动程序即可。",
-      video: "Personal-02.mp4"
-    },
-    {
-      title: "关闭设备",
-      desc: "会议结束后，请按照视频指引关闭会议室相关设备。",
-      video: "Close-01.mp4"
-    }
+    { title: "在电视机后面机柜里的LED大屏控制器上点击：HDMI", desc: "在电视机后面机柜里的LED大屏控制器上点击：HDMI。", video: "Personal-01.mp4" },
+    { title: "插上小尾巴并运行驱动", desc: "将小尾巴插入个人电脑，在电脑上运行驱动程序即可。", video: "Personal-02.mp4" },
+    { title: "关闭设备", desc: "会议结束后，请按照视频指引关闭会议室相关设备。", video: "Close-01.mp4" }
   ]
-
 };
 
 // ======================================
-// 二、页面运行逻辑
+// 二、页面状态
 // ======================================
-
 let currentSteps = [];
 let currentIndex = 0;
 let currentBack = "start";
@@ -352,173 +269,60 @@ let currentFlow = "";
 
 const content = document.getElementById("content");
 const progressBar = document.getElementById("progressBar");
-  // 视频预加载缓存
-const preloadedVideos = new Map();
-
-function preloadVideo(fileName) {
-  if (!fileName || preloadedVideos.has(fileName)) return;
-
-  const preloader = document.createElement("video");
-  preloader.preload = "auto";
-  preloader.muted = true;
-  preloader.playsInline = true;
-  preloader.src = `videos/${fileName}`;
-  preloader.load();
-
-  preloadedVideos.set(fileName, preloader);
-}
 
 function setProgress(value) {
   progressBar.style.width = value + "%";
 }
 
-// ======================================
-// 三、首页：开启设备
-// ======================================
-
 function showStart() {
   startFlow("start", "开启设备", "mode");
 }
 
-// ======================================
-// 四、确认线上 / 线下
-// ======================================
-
 function showMode() {
-
   setProgress(100);
-
   content.innerHTML = `
-
     <h2>确认线上 / 线下</h2>
-
-    <p class="description">
-      请根据本次会议的使用场景，
-      选择对应的连接方式。
-    </p>
-
+    <p class="description">请根据本次会议的使用场景，选择对应的连接方式。</p>
     <div class="options">
-
-      <button class="option" onclick="showOnline()">
-        线上视频
-        <small>远程会议 / 视频会议</small>
-      </button>
-
-      <button class="option" onclick="showLocal()">
-        本地投屏
-        <small>电脑连接会议室大屏</small>
-      </button>
-
-    </div>
-
-  `;
+      <button class="option" onclick="showOnline()">线上视频<small>远程会议 / 视频会议</small></button>
+      <button class="option" onclick="showLocal()">本地投屏<small>电脑连接会议室大屏</small></button>
+    </div>`;
 }
-
-// ======================================
-// 五、线上视频选择
-// ======================================
 
 function showOnline() {
-
   content.innerHTML = `
-
     <h2>线上视频</h2>
-
-    <p class="description">
-      请选择投屏方向。
-    </p>
-
+    <p class="description">请选择投屏方向。</p>
     <div class="options">
-
-      <button class="option"
-        onclick="startFlow('onlineMine','我方投屏','online')">
-
-        我方投屏
-        <small>使用会议室电脑进行投屏</small>
-
-      </button>
-
-      <button class="option"
-        onclick="startFlow('onlineOther','对方投屏','online')">
-
-        对方投屏
-        <small>加入会议即可</small>
-
-      </button>
-
+      <button class="option" onclick="startFlow('onlineMine','我方投屏','online')">我方投屏<small>使用会议室电脑进行投屏</small></button>
+      <button class="option" onclick="startFlow('onlineOther','对方投屏','online')">对方投屏<small>加入会议即可</small></button>
     </div>
-
-    <button class="secondary full" onclick="showMode()">
-      返回上一步
-    </button>
-
-  `;
+    <button class="secondary full" onclick="showMode()">返回上一步</button>`;
 }
-
-// ======================================
-// 六、本地投屏选择
-// ======================================
 
 function showLocal() {
-
   content.innerHTML = `
-
     <h2>本地投屏</h2>
-
-    <p class="description">
-      请选择使用哪一台电脑。
-    </p>
-
+    <p class="description">请选择使用哪一台电脑。</p>
     <div class="options">
-
-      <button class="option"
-        onclick="startFlow('localMeeting','会议电脑投屏','local')">
-
-        会议电脑投屏
-        <small>黑盒子切换信道3</small>
-
-      </button>
-
-      <button class="option"
-        onclick="startFlow('localPersonal','个人电脑投屏','local')">
-
-        个人电脑投屏
-        <small>黑盒子切换信道1</small>
-
-      </button>
-
+      <button class="option" onclick="startFlow('localMeeting','会议电脑投屏','local')">会议电脑投屏<small>LED大屏控制器选择 VGA</small></button>
+      <button class="option" onclick="startFlow('localPersonal','个人电脑投屏','local')">个人电脑投屏<small>LED大屏控制器选择 HDMI</small></button>
     </div>
-
-    <button class="secondary full" onclick="showMode()">
-      返回上一步
-    </button>
-
-  `;
+    <button class="secondary full" onclick="showMode()">返回上一步</button>`;
 }
 
-// ======================================
-// 七、进入对应操作流程
-// ======================================
-
 function startFlow(flowName, displayName, back) {
-
   currentSteps = flows[flowName];
   currentIndex = 0;
   currentName = displayName;
   currentBack = back;
   currentFlow = flowName;
-
   showStep();
-
 }
 
-// ======================================
-// 八、显示当前步骤
-// ======================================
-
+// 每次进入步骤都创建一个全新的 video 元素。
+// 不做视频预加载、不复用旧 video 对象，降低旧画面残留的可能。
 function showStep() {
-
-  // 当前分支全部步骤完成
   if (currentIndex >= currentSteps.length) {
     showSuccess();
     return;
@@ -526,256 +330,93 @@ function showStep() {
 
   const step = currentSteps[currentIndex];
   const total = currentSteps.length;
+  setProgress(Math.round((currentIndex + 1) / total * 100));
 
-  setProgress(
-    Math.round((currentIndex + 1) / total * 100)
-  );
+  const videoHTML = step.video
+    ? `<div class="video-area" id="videoArea">
+         <video id="stepVideo" controls playsinline preload="metadata"></video>
+       </div>`
+    : `<div class="video-area">
+         <div class="video-placeholder">
+           <div class="video-icon">▶</div>
+           <div>该步骤的视频暂未上传</div>
+           <div>视频准备好后即可在此播放</div>
+         </div>
+       </div>`;
 
-  let videoHTML = "";
-
-  // 有视频：显示播放器
-  if (step.video) {
-
-    videoHTML = `
-
-      <div class="video-area" id="videoArea">
-
-        <video controls playsinline preload="auto">
-
-          <source
-            src="videos/${step.video}"
-            type="video/mp4">
-
-          您的浏览器暂不支持视频播放。
-
-        </video>
-
-      </div>
-
-    `;
-
-  } else {
-
-    // 没有视频：显示待上传提示
-    videoHTML = `
-
-      <div class="video-area">
-
-        <div class="video-placeholder">
-
-          <div class="video-icon">▶</div>
-
-          <div>该步骤的视频暂未上传</div>
-
-          <div>视频准备好后即可在此播放</div>
-
-        </div>
-
-      </div>
-
-    `;
-
-  }
-
-  let noticeHTML = "";
-
-  if (step.note) {
-
-    noticeHTML = `
-      <div class="notice">
-        ${step.note}
-      </div>
-    `;
-
-  }
-
-  // 开启设备完成后直接进入线上/线下
+  const noticeHTML = step.note ? `<div class="notice">${step.note}</div>` : "";
   let nextButtonText = "下一步";
-
-  if (currentFlow === "start") {
-
-    nextButtonText = "确认线上 / 线下";
-
-  } else if (currentIndex === total - 1) {
-
-    nextButtonText = "完成";
-
-  }
+  if (currentFlow === "start") nextButtonText = "确认线上 / 线下";
+  else if (currentIndex === total - 1) nextButtonText = "完成";
 
   content.innerHTML = `
-
-    <div class="step-number">
-      ${currentName} · 第 ${currentIndex + 1} / ${total} 步
-    </div>
-
+    <div class="step-number">${currentName} · 第 ${currentIndex + 1} / ${total} 步</div>
     <h2>${step.title}</h2>
-
-    <p class="description">
-      ${step.desc}
-    </p>
-
+    <p class="description">${step.desc}</p>
     ${videoHTML}
-
     ${noticeHTML}
-
     <div class="buttons">
+      <button class="secondary" onclick="previousStep()">上一步</button>
+      <button class="primary" onclick="nextStep()">${nextButtonText}</button>
+    </div>`;
 
-      <button class="secondary" onclick="previousStep()">
-        上一步
-      </button>
+  if (step.video) {
+    const video = document.getElementById("stepVideo");
+    // 每次显示步骤时生成新的查询参数，避免浏览器继续使用旧缓存。
+    const videoURL = new URL(`videos/${encodeURIComponent(step.video)}`, window.location.href);
+    videoURL.searchParams.set("refresh", `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
-      <button class="primary" onclick="nextStep()">
-        ${nextButtonText}
-      </button>
-
-    </div>
-
-  `;
-
-  // 视频无法播放时显示提示
- const video = content.querySelector("video");
-
-
-// 视频无法播放时显示提示
-if (video) {
-
-  video.addEventListener("error", function() {
-
-    const area = document.getElementById("videoArea");
-
-    if (area) {
-
-      area.innerHTML = `
-
-        <div class="video-placeholder">
-
+    video.addEventListener("error", () => {
+      const area = document.getElementById("videoArea");
+      if (area) {
+        area.innerHTML = `<div class="video-placeholder">
           <div class="video-icon">▶</div>
-
           <div>视频暂时无法播放</div>
+          <div>请检查 videos 文件夹中是否存在：${step.video}</div>
+        </div>`;
+      }
+    }, { once: true });
 
-          <div>请检查视频文件名称和存放位置</div>
-
-        </div>
-
-      `;
-
-    }
-
-  });
-
+    video.src = videoURL.href;
+    video.load();
+  }
 }
-
-}
-
-// ======================================
-// 九、下一步
-// ======================================
 
 function nextStep() {
-
-  // 开启设备结束后直接进入选择页面
-  // 不显示操作完成页面
-
   if (currentFlow === "start") {
-
     showMode();
     return;
-
   }
-
   currentIndex++;
-
   showStep();
-
 }
-
-// ======================================
-// 十、上一步
-// ======================================
 
 function previousStep() {
-
   if (currentIndex > 0) {
-
     currentIndex--;
-
     showStep();
-
     return;
-
   }
-
-  if (currentBack === "mode") {
-
-    showMode();
-
-  } else if (currentBack === "online") {
-
-    showOnline();
-
-  } else if (currentBack === "local") {
-
-    showLocal();
-
-  } else {
-
-    showStart();
-
-  }
-
+  if (currentBack === "mode") showMode();
+  else if (currentBack === "online") showOnline();
+  else if (currentBack === "local") showLocal();
+  else showStart();
 }
-
-// ======================================
-// 十一、普通分支操作完成页面
-// ======================================
 
 function showSuccess() {
-
   setProgress(100);
-
   content.innerHTML = `
-
     <div class="success">
-
       <div class="success-icon">✓</div>
-
       <h2>操作完成</h2>
-
-      <p class="description">
-
-        ${currentName}操作流程已完成。
-
-        <br>
-
-        如仍未成功连接，请返回检查各步骤。
-
-      </p>
-
-      <button class="primary full" onclick="showMode()">
-
-        重新选择连接方式
-
-      </button>
-
-      <button class="secondary full" onclick="showStart()">
-
-        返回首页
-
-      </button>
-
-    </div>
-
-  `;
-
+      <p class="description">${currentName}操作流程已完成。<br>如仍未成功连接，请返回检查各步骤。</p>
+      <button class="primary full" onclick="showMode()">重新选择连接方式</button>
+      <button class="secondary full" onclick="showStart()">返回首页</button>
+    </div>`;
 }
-
-// ======================================
-// 十二、打开网页后从开启设备开始
-// ======================================
 
 showStart();
 
 </script>
-
 </body>
 </html>
